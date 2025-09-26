@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CHEM 1400 — Interactive Syllabus</title>
+  <!-- Dyslexia-friendly font (OpenDyslexic if available) + accessible fallbacks -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent:#0b6efd; /* blue accent */
+      --bg:#ffffff;
+      --text:#111111;
+      --muted:#4b5563;
+      --sidebar:#f3f6fb;
+      --card:#ffffff;
+      --focus: #ffb84d;
+      --radius:12px;
+      font-family: 'OpenDyslexic', Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    [data-theme='dark']{ --bg:#0b1013; --text:#e6eef6; --muted:#9aa6b2; --sidebar:#071018; --card:#071018; --accent:#4da3ff; }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
+
+    /* layout */
+    .app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+    @media (max-width:800px){ .app{grid-template-columns:1fr} .sidebar{position:relative;height:auto} .mobile-toggle{display:flex} }
+
+    .sidebar{background:var(--sidebar);padding:18px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid rgba(0,0,0,0.06)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#2bb673);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .course-title{font-size:1.05rem;font-weight:700}
+    .subtitle{font-size:0.85rem;color:var(--muted)}
+
+    nav ul{list-style:none;padding:10px 0;margin:0}
+    nav li{margin:6px 0}
+    nav a{display:block;padding:10px;border-radius:8px;color:var(--text);text-decoration:none}
+    nav a[aria-current='true'], nav a:hover{background:linear-gradient(180deg,rgba(11,110,253,0.08),transparent);outline:none}
+
+    .main{padding:28px;}
+    .card{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(12,14,20,0.04);margin-bottom:18px}
+
+    h1,h2,h3{margin:0 0 8px 0}
+    h1{font-size:1.6rem}
+
+    /* small controls */
+    .controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .toggle{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);cursor:pointer;background:transparent}
+    .search{flex:1}
+    input[type='search']{width:100%;padding:8px;border-radius:8px;border:1px solid #d1d5db;background:transparent}
+
+    /* table-like syllabus content */
+    .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .meta-item{background:transparent;padding:10px;border-left:4px solid var(--accent);border-radius:8px}
+
+    /* week calendar */
+    .calendar{overflow:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:left}
+
+    /* accessibility */
+    a:focus, button:focus, input:focus{outline:3px solid var(--focus);outline-offset:2px}
+    .sr-only{position:absolute;left:-9999px}
+
+    /* collapsible */
+    .collapsible{cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px}
+    .hidden{display:none}
+
+    /* small utilities */
+    .small{font-size:0.95rem;color:var(--muted)}
+    .muted{color:var(--muted)}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer}
+
+    /* mobile */
+    .mobile-toggle{display:none;justify-content:space-between;align-items:center;margin-bottom:8px}
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div class="app" id="app" data-theme="light">
+
+    <aside class="sidebar" role="navigation" aria-label="Syllabus navigation">
+      <div class="mobile-toggle">
+        <div class="brand">
+          <div class="logo">Ch</div>
+          <div>
+            <div class="course-title">CHEM 1400 — General Chemistry I</div>
+            <div class="subtitle">Fall 2025 — Red Lhota (they/them)</div>
+          </div>
+        </div>
+        <button id="themeBtn" class="toggle" aria-pressed="false">🌙 Dark</button>
+      </div>
+
+      <div class="brand" style="display:flex;align-items:flex-start;gap:12px">
+        <div class="logo">Ch</div>
+        <div>
+          <div class="course-title">CHEM 1400</div>
+          <div class="subtitle small">SCI 106 · TR 9:00–10:50 · In-person</div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:12px">
+        <input id="search" aria-label="Search syllabus" type="search" placeholder="Search syllabus..." />
+        <button id="openNav" class="toggle" aria-controls="navlist" aria-expanded="true">☰</button>
+      </div>
+
+      <nav id="navlist" style="margin-top:12px">
+        <ul>
+          <li><a href="#overview" data-target="overview">Overview</a></li>
+          <li><a href="#objectives" data-target="objectives">Objectives & Outcomes</a></li>
+          <li><a href="#requirements" data-target="requirements">Course Requirements</a></li>
+          <li><a href="#grading" data-target="grading">Grading & Masteries</a></li>
+          <li><a href="#calendar" data-target="calendar">Tentative Calendar</a></li>
+          <li><a href="#policies" data-target="policies">Policies & Accessibility</a></li>
+          <li><a href="#resources" data-target="resources">Resources & Links</a></li>
+          <li><a href="#contact" data-target="contact">Instructor & Office Hours</a></li>
+        </ul>
+      </nav>
+
+      <div style="margin-top:18px" class="small muted">Tip: press <kbd>?</kbd> to jump to keyboard help.</div>
+    </aside>
+
+    <main id="main" class="main">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <h1>CHEM 1400 — General Chemistry I</h1>
+          <div class="small muted">Fall 2025 · Section 01 · SCI 106 + 108 · TR 9:00–10:50</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="themeBtn2" class="btn">Toggle Dark Mode</button>
+          <a class="btn" id="downloadBtn" href="#" download="CHEM1400_syllabus.html">Download HTML</a>
+        </div>
+      </div>
+
+      <section id="overview" class="card" tabindex="0">
+        <h2>Overview</h2>
+        <div class="meta-grid" style="margin-top:8px">
+          <div class="meta-item">
+            <strong>Instructor</strong>
+            <div class="small">Red Lhota (they/them)</div>
+            <div class="small">Office: SCI 232 · Phone: (773) 995-2085</div>
+            <div class="small">Email: rlhota@csu.edu</div>
+          </div>
+          <div class="meta-item">
+            <strong>Credits</strong>
+            <div class="small">3.0 credit hours</div>
+            <div style="height:6px"></div>
+            <strong>Text/Courseware</strong>
+            <div class="small">REAL CHEM I (online) — free access via course registration link in Brightspace</div>
+          </div>
+        </div>
+
+        <p class="small" style="margin-top:12px">Course description: Atomic theory, stoichiometry, concentration units, gas laws, thermochemistry, properties of elements, bonding, oxidation-reduction, and states of matter. (IAI: CHM911)</p>
+      </section>
+
+      <section id="objectives" class="card" tabindex="0">
+        <h2>Course Objectives & Learning Outcomes</h2>
+        <ul>
+          <li>Recall factual knowledge and chemical terminology.</li>
+          <li>Interpret physical phenomena with chemical concepts and laws.</li>
+          <li>Apply math and algebra to solve chemistry problems.</li>
+          <li>Analyze problems and apply problem-solving techniques.</li>
+          <li>Relate chemical principles to real-life situations.</li>
+        </ul>
+        <p class="small muted">Assessment: Objectives 1–4 measured through masteries, online homework, and cooperative learning; Objective 5 via guided inquiry activities.</p>
+      </section>
+
+      <section id="requirements" class="card" tabindex="0">
+        <h2>Course Requirements</h2>
+        <h3>Prerequisites & Co-enrollment</h3>
+        <p class="small">Students must be enrolled in or have completed Math 1200 or Math 1250. Co-enrollment in Chemistry 1410 (lab) is required. Chemistry 1000 recommended.</p>
+
+        <h3>Online Platforms</h3>
+        <ul>
+          <li>Brightspace: https://brightspace.csu.edu (course materials, modules, activities)</li>
+          <li>REAL CHEM I courseware (homework & readings). Use the course registration link for free access.</li>
+        </ul>
+
+        <h3>Practicing & Homework</h3>
+        <p class="small">Guided inquiry activities (in-class small group tasks) — each activity yields 1 reflector point. Guided inquiry: 20% of grade. Homework via Real Chem: 20% of grade. Summary sheets (extra credit): up to 5%.</p>
+      </section>
+
+      <section id="grading" class="card" tabindex="0">
+        <h2>Grading & Masteries</h2>
+        <p class="small">There are no traditional exams. Instead, students complete mastery quizzes (10-point scale). Masteries may be repeated up to 4 times; highest score counts. Attempts 1 & 2 in class; attempts 3 & 4 in office hours or special sessions. Masteries: 60% of grade.</p>
+
+        <table aria-label="grading breakdown" class="calendar">
+          <thead><tr><th>Component</th><th>Weight</th></tr></thead>
+          <tbody>
+            <tr><td>Guided Inquiry Activities</td><td>20%</td></tr>
+            <tr><td>Reading & Homework</td><td>20%</td></tr>
+            <tr><td>Masteries</td><td>60%</td></tr>
+            <tr><td>Summary Sheets (extra credit)</td><td>up to 5%</td></tr>
+          </tbody>
+        </table>
+
+        <p class="small muted">Grade scale: A 88–100, B 75–87, C 65–74, D 55–64, F 0–54.</p>
+      </section>
+
+      <section id="calendar" class="card" tabindex="0">
+        <h2>Tentative Calendar</h2>
+        <div class="calendar">
+          <table>
+            <thead><tr><th>Date</th><th>Topic</th></tr></thead>
+            <tbody>
+              <tr><td>8-26</td><td>Introduction / Atoms & Molecules / Pre-Test</td></tr>
+              <tr><td>8-28</td><td>Atomic Structure</td></tr>
+              <tr><td>9-2</td><td>Atomic Structure (Isotopes) & Periodic Table</td></tr>
+              <tr><td>9-4</td><td>Periodic Table</td></tr>
+              <tr><td>9-9</td><td>Dimensional Analysis & The Mole</td></tr>
+              <tr><td>9-11</td><td>The Mole</td></tr>
+              <tr><td>9-16</td><td>The Mole</td></tr>
+              <tr><td>9-18</td><td>Waves & Light</td></tr>
+              <tr><td>9-23</td><td>Waves & Light</td></tr>
+              <tr><td>9-25</td><td>Quantum Mechanical Model</td></tr>
+              <tr><td>9-30</td><td>QM & Electron Configurations</td></tr>
+              <tr><td>10-2</td><td>Electron Configurations</td></tr>
+              <tr><td>10-7</td><td>Periodic Trends</td></tr>
+              <tr><td>10-9</td><td>Bonding</td></tr>
+              <tr><td>10-14</td><td>Nomenclature</td></tr>
+              <tr><td>10-16</td><td>Nomenclature</td></tr>
+              <tr><td>10-21</td><td>Balancing Equations</td></tr>
+              <tr><td>10-23</td><td>Stoichiometry</td></tr>
+              <tr><td>10-28</td><td>Stoichiometry</td></tr>
+              <tr><td>10-30</td><td>Limiting Reagent</td></tr>
+              <tr><td>11-4</td><td>Limiting Reagent</td></tr>
+              <tr><td>11-6</td><td>Limiting Reagent</td></tr>
+              <tr><td>11-11</td><td>Lewis Structures</td></tr>
+              <tr><td>11-13</td><td>Using Lewis Structures</td></tr>
+              <tr><td>11-18</td><td>Using Lewis Structures</td></tr>
+              <tr><td>11-20</td><td>Molecular Shape</td></tr>
+              <tr><td>11-25</td><td>Intermolecular Forces</td></tr>
+              <tr><td>11-27</td><td>Thanksgiving — Campus Holiday</td></tr>
+              <tr><td>12-2</td><td>Intermolecular Forces</td></tr>
+              <tr><td>12-4</td><td>Post-Test</td></tr>
+              <tr><td>12-9</td><td>No class — Optional Mastery Session</td></tr>
+              <tr><td>12-11</td><td>Final Mastery Session</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="policies" class="card" tabindex="0">
+        <h2>Policies & Accessibility</h2>
+        <p class="small">Accessibility: Instructor aims to make the course accessible; contact if you need alternative formats. Suggested tools: Otter transcription, text-to-speech, speech-to-text, Pomodoro tools.</p>
+        <p class="small">Academic misconduct, emergency procedures, plagiarism, and other policies follow CSU guidelines (see student code of conduct).</p>
+      </section>
+
+      <section id="resources" class="card" tabindex="0">
+        <h2>Resources & Links</h2>
+        <ul>
+          <li>Brightspace: https://brightspace.csu.edu</li>
+          <li>REAL CHEM I registration link (free access) — provided in Brightspace</li>
+          <li>Abilities Office: abilities@csu.edu · 773-995-2380</li>
+        </ul>
+      </section>
+
+      <section id="contact" class="card" tabindex="0">
+        <h2>Instructor & Office Hours</h2>
+        <p class="small">Red Lhota (they/them). Office: SCI 232. Office hours:
+        <ul>
+          <li>Mondays 10–11am (SCI 232)</li>
+          <li>Mondays 1–2pm (SCI 302)</li>
+          <li>Tuesdays 11–12pm (SCI 106/108)</li>
+          <li>Wednesdays 11–12pm (Zoom)</li>
+          <li>Thursdays 11–12pm (SCI 106/108) and by appointment</li>
+        </ul>
+        Join Zoom: https://us02web.zoom.us/j/7579744269</p>
+      </section>
+
+      <div class="card small muted" style="display:flex;justify-content:space-between;align-items:center">
+        <div>Last updated: Fall 2025</div>
+        <div>Made with accessibility-first design ✨</div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Basic interactive behaviors: nav scrolling, theme toggle, search, download
+    const app = document.getElementById('app');
+    const themeBtns = [document.getElementById('themeBtn'), document.getElementById('themeBtn2')].filter(Boolean);
+    const navLinks = document.querySelectorAll('nav a');
+    const search = document.getElementById('search');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // restore theme
+    const saved = localStorage.getItem('syllabus-theme') || 'light';
+    setTheme(saved);
+
+    themeBtns.forEach(btn=>btn.addEventListener('click',()=>{
+      const current = app.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      setTheme(next);
+    }));
+
+    function setTheme(t){
+      app.setAttribute('data-theme', t);
+      localStorage.setItem('syllabus-theme', t);
+      themeBtns.forEach(b=>{ if(t==='dark'){ b.textContent='☀️ Light'; b.setAttribute('aria-pressed','true') } else { b.textContent='🌙 Dark'; b.setAttribute('aria-pressed','false') } });
+    }
+
+    // nav click -> scroll
+    navLinks.forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const id = a.getAttribute('href').slice(1);
+        document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+        navLinks.forEach(x=>x.removeAttribute('aria-current'));
+        a.setAttribute('aria-current','true');
+      });
+    });
+
+    // search (simple text match)
+    search.addEventListener('input', ()=>{
+      const q = search.value.trim().toLowerCase();
+      const sections = document.querySelectorAll('main section');
+      if(!q){ sections.forEach(s=>s.style.display='block'); return }
+      sections.forEach(s=>{
+        const t = s.textContent.toLowerCase();
+        s.style.display = t.includes(q) ? 'block' : 'none';
+      });
+    });
+
+    // download page as HTML file
+    downloadBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      downloadBtn.href = url;
+      setTimeout(()=>URL.revokeObjectURL(url), 10000);
+      downloadBtn.click();
+    });
+
+    // keyboard help
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === '?'){
+        alert('Keyboard shortcuts:\n- ? : show this help\n- T : toggle theme\n- / : focus search');
+      }
+      if(e.key.toLowerCase() === 't'){ setTheme(app.getAttribute('data-theme')==='light' ? 'dark' : 'light') }
+      if(e.key === '/') { e.preventDefault(); search.focus(); }
+    });
+
+    // small a11y: focus first section on load
+    window.addEventListener('load', ()=>{ document.querySelector('main section')?.focus(); });
+  </script>
+</body>
+</html>
